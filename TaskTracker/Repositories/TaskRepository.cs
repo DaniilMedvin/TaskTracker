@@ -1,0 +1,25 @@
+﻿using Microsoft.EntityFrameworkCore;
+using TaskTracker.Data;
+using TaskTracker.Models;
+
+namespace TaskTracker.Repositories
+{
+    public class TaskRepository : ITaskRepository
+    {
+        private readonly AppDbContext _dbContext;
+
+        public TaskRepository(AppDbContext dbContext)
+        {
+            _dbContext = dbContext;
+        }
+
+        public async Task<TaskItem> AddAsync(TaskItem task)
+        {
+            _dbContext.Tasks.Add(task);
+            await _dbContext.SaveChangesAsync();
+            return task;
+        }
+        public async Task<List<TaskItem>> GetAllAsync() => await _dbContext.Tasks.AsNoTracking().ToListAsync();
+        public async Task<TaskItem?> GetByIdAsync(int id) => await _dbContext.Tasks.FirstOrDefaultAsync(t => t.Id == id);
+    }
+}
