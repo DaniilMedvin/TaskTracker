@@ -1,4 +1,4 @@
 ﻿namespace TaskTracker.DTOs
 {
-    public record UpdateTaskRequest(string Title, string? Description, DateTime? DueTime, bool IsComplete);
+    public record UpdateTaskRequest(string Title, string? Description, DateTime? DueDate, bool IsCompleted);
 }
