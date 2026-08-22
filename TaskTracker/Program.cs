@@ -10,9 +10,11 @@ namespace TaskTracker
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            // Строка подключения из User Secrets
             var connectionString = builder.Configuration.GetConnectionString("Postgres")
                 ?? throw new Exception("Нет ConnectionString");
 
+            // Регистрация БД
             builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 
             builder.Services.AddControllers();
