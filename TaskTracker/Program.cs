@@ -1,5 +1,6 @@
 
 using Microsoft.EntityFrameworkCore;
+using TaskTracker.Converters;
 using TaskTracker.Data;
 
 namespace TaskTracker
@@ -16,6 +17,10 @@ namespace TaskTracker
 
             // Регистрация БД
             builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+            // Все даты в JSON приводятся к UTC
+            builder.Services.AddControllers()
+                .AddJsonOptions(options =>
+            options.JsonSerializerOptions.Converters.Add(new UtcDateTimeConverter()));
 
             builder.Services.AddControllers();
             builder.Services.AddOpenApi();
