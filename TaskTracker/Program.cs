@@ -2,6 +2,8 @@
 using Microsoft.EntityFrameworkCore;
 using TaskTracker.Converters;
 using TaskTracker.Data;
+using TaskTracker.Repositories;
+using TaskTracker.Services;
 
 namespace TaskTracker
 {
@@ -21,6 +23,11 @@ namespace TaskTracker
             builder.Services.AddControllers()
                 .AddJsonOptions(options =>
                     options.JsonSerializerOptions.Converters.Add(new UtcDateTimeConverter()));
+
+            // Репозитории
+            builder.Services.AddScoped<ITaskRepository, TaskRepository>();
+            // Сервисы
+            builder.Services.AddScoped<ITaskService, TaskService>();
 
             builder.Services.AddOpenApi();
 
