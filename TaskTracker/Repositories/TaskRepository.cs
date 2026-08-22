@@ -29,6 +29,7 @@ namespace TaskTracker.Repositories
             _dbContext.Tasks.Update(task);
             await _dbContext.SaveChangesAsync();
         }
+
         public async Task DeleteAsync(TaskItem task)
         {
             _dbContext.Tasks.Remove(task);

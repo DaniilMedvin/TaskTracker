@@ -40,5 +40,34 @@ namespace TaskTracker.Services
             if (task == null) return null;
             return task.ToResponse();
         }
+
+        public async Task<bool> CompleteAsync(int id)
+        {
+            var task = await _taskRepository.GetByIdAsync(id);
+            if (task == null) return false;
+            task.IsCompleted = true;
+            await _taskRepository.UpdateAsync(task);
+            return true;
+        }
+
+        public async Task<bool> DeleteAsync(int id)
+        {
+            var task = await _taskRepository.GetByIdAsync(id);
+            if (task == null) return false;
+            await _taskRepository.DeleteAsync(task);
+            return true;
+        }
+
+        public async Task<bool> UpdateAsync(int id, UpdateTaskRequest request)
+        {
+            var task = await _taskRepository.GetByIdAsync(id);
+            if (task == null) return false;
+            task.Title = request.Title;
+            task.Description = request.Description;
+            task.DueDate = request.DueDate;
+            task.IsCompleted = request.IsCompleted;
+            await _taskRepository.UpdateAsync(task);
+            return true;
+        }
     }
 }
