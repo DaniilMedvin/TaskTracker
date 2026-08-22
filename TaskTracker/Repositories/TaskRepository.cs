@@ -19,7 +19,9 @@ namespace TaskTracker.Repositories
             await _dbContext.SaveChangesAsync();
             return task;
         }
+
         public async Task<List<TaskItem>> GetAllAsync() => await _dbContext.Tasks.AsNoTracking().ToListAsync();
+
         public async Task<TaskItem?> GetByIdAsync(int id) => await _dbContext.Tasks.FirstOrDefaultAsync(t => t.Id == id);
     }
 }
