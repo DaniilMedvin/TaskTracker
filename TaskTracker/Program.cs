@@ -13,16 +13,15 @@ namespace TaskTracker
 
             // Строка подключения из User Secrets
             var connectionString = builder.Configuration.GetConnectionString("Postgres")
-                ?? throw new Exception("Нет ConnectionString");
+                ?? throw new InvalidOperationException("Нет ConnectionString");
 
             // Регистрация БД
             builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
             // Все даты в JSON приводятся к UTC
             builder.Services.AddControllers()
                 .AddJsonOptions(options =>
-            options.JsonSerializerOptions.Converters.Add(new UtcDateTimeConverter()));
+                    options.JsonSerializerOptions.Converters.Add(new UtcDateTimeConverter()));
 
-            builder.Services.AddControllers();
             builder.Services.AddOpenApi();
 
             var app = builder.Build();
