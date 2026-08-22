@@ -196,12 +196,8 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
 - Пароли хешировать через BCrypt/Argon2id (не голый SHA256 — нет соли, легко перебирается)
 
 ## Текущий этап
-**Этап 2 — конвейер слоёв на трёх эндпоинтах.** DTO → репозиторий → сервис → контроллер,
-эндпоинты GET /api/tasks, GET /api/tasks/{id}, POST /api/tasks. Теги, фильтры, пагинация,
-FluentValidation и тесты — на следующих этапах.
-
-Части: 1. DTO ✅ — 2. Репозиторий ✅ — 3. Сервис — 4. Контроллер — 5. Регистрация в DI и ручная проверка.
-Каждая часть закрывается своим коммитом.
+**Этап 3 — остальные эндпоинты.** PUT /api/tasks/{id}, PATCH /api/tasks/{id}/complete,
+DELETE /api/tasks/{id}. Закрываем CRUD целиком по уже готовой схеме слоёв.
 
 ## Пройдено
 - **Этап 0 — каркас.** Backend: вычищен шаблон Web API (WeatherForecast), создана структура папок
@@ -210,6 +206,13 @@ FluentValidation и тесты — на следующих этапах.
   AppDbContext с настройкой схемы через Fluent API, строка подключения в User Secrets,
   регистрация DbContext в Program.cs. Миграция InitialCreate создана и применена — в базе
   есть таблицы "Tasks", "Tags", "TagTaskItem" и уникальный индекс IX_Tags_Name.
+- **Этап 2 — конвейер слоёв на трёх эндпоинтах.** DTO `CreateTaskRequest` и `TaskResponse`,
+  `ITaskRepository` / `TaskRepository`, `ITaskService` / `TaskService`, маппинг расширяющим
+  методом в `Mappings/`, глобальный `UtcDateTimeConverter` в `Converters/`, `TasksController`
+  с GET /api/tasks, GET /api/tasks/{id}, POST /api/tasks. Слои зарегистрированы в DI как Scoped,
+  подключён Swagger UI поверх штатного OpenAPI-документа.
+  Проверено вручную: 201 с заголовком Location, 404 на несуществующий и на нечисловой id,
+  автоматический 400 без title, дата без `Z` сохраняется как UTC без сдвига часов.
 
 ## Решённые вопросы архитектуры
 - Проект бэкенда называется `TaskTracker`, а не `TaskTracker.Api` — раздел «Архитектура» поправлен под факт.
@@ -242,6 +245,13 @@ FluentValidation и тесты — на следующих этапах.
   Способ приведения: `Kind == Unspecified` → `SpecifyKind(Utc)`, иначе → `ToUniversalTime()`.
   **Ограничение:** конвертер работает только с телом запроса. Даты в query-строке (`?from=...`)
   идут через model binding и им понадобится отдельное решение на этапе фильтров.
+- `PUT /api/tasks/{id}` замещает задачу целиком, `IsCompleted` входит в `UpdateTaskRequest`.
+  `PATCH /api/tasks/{id}/complete` оставлен как ярлык для частого действия в один клик.
+- `PATCH /complete` **ставит** `IsCompleted = true`, а не переключает. Идемпотентно, и адрес
+  не врёт: переключение потребовало бы имени вроде `/toggle-complete`.
+- Удаление физическое, `DELETE` в БД. Мягкое удаление с полем `IsDeleted` не берём: оно
+  потребовало бы миграции и фильтра во всех запросах на чтение. Связи в `TagTaskItem`
+  уйдут сами — там уже стоит `ON DELETE CASCADE`.
 
 ## Известные грабли / решения
 - **Даты только в UTC.** Обе колонки с датами (`DueDate`, `CreatedAt`) имеют тип
