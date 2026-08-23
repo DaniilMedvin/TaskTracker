@@ -197,9 +197,8 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
 - Пароли хешировать через BCrypt/Argon2id (не голый SHA256 — нет соли, легко перебирается)
 
 ## Текущий этап
-**Этап 4 — FluentValidation.** Валидаторы для `CreateTaskRequest` и `UpdateTaskRequest`,
-подключение через свой action filter. Цель — 400 с перечнем полей вместо 500 от PostgreSQL.
-Части: 1. Пакет и первый валидатор — 2. Подключение через фильтр — 3. Второй валидатор и проверка.
+**Этап 5 — теги.** Не начат. Задействовать связь many-to-many: теги в ответах, привязка при
+создании и обновлении задачи, `TagsController` с валидацией вручную (без фильтра).
 
 ## Пройдено
 - **Этап 0 — каркас.** Backend: вычищен шаблон Web API (WeatherForecast), создана структура папок
@@ -220,6 +219,12 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
   PUT /api/tasks/{id}, PATCH /api/tasks/{id}/complete, DELETE /api/tasks/{id}. CRUD закрыт целиком.
   Проверено вручную: 204 на всех трёх, 404 на несуществующий id, `CreatedAt` переживает
   обновление без изменений, повторный PATCH /complete идемпотентен, повторный DELETE даёт 404.
+- **Этап 4 — FluentValidation.** Валидаторы `CreateTaskRequestValidator` и `UpdateTaskRequestValidator`
+  в `Validators/`, свой action filter `ValidateModelAttribute` в `Filters/`, регистрация валидаторов
+  через `AddValidatorsFromAssemblyContaining`, единый ответ об ошибке через
+  `InvalidModelStateResponseFactory`. Проверено вручную: 400 на пустой Title, на отсутствующий Title,
+  на превышение 200 и 400 символов, одинаковый заголовок ошибки от фильтра и от `[ApiController]`,
+  PUT и PATCH/DELETE не сломались.
 
 ## Решённые вопросы архитектуры
 - Проект бэкенда называется `TaskTracker`, а не `TaskTracker.Api` — раздел «Архитектура» поправлен под факт.
@@ -282,3 +287,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
   без Id и вставит новую строку, даже если такой тег уже есть. Уникальный индекс `IX_Tags_Name` это
   поймает, но исключением от БД. Правильное решение на уровне сервиса: искать существующие теги
   по имени и создавать только недостающие.
+- **Точность дат теряется при круговом рейсе.** `DateTime` в .NET хранит 7 знаков после запятой
+  (100 наносекунд), а `timestamp with time zone` в PostgreSQL — 6 (микросекунды). Записали
+  `16:00:54.2479762`, прочитали `16:00:54.247976` — последний знак срезан. На поведение API не влияет,
+  но сравнивать даты на точное равенство «до записи и после чтения» в тестах нельзя.
