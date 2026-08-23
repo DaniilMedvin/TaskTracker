@@ -72,6 +72,7 @@ TaskTracker/
 ├── Repositories/    — доступ к БД
 ├── Services/        — бизнес-логика
 ├── Validators/      — FluentValidation
+├── Filters/         — action filters MVC
 ├── Data/            — DbContext, миграции
 └── Middleware/      — промежуточный слой
 ```
@@ -231,6 +232,8 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
   Модели держим голыми — EF отвечает за схему БД, FluentValidation за входящие данные.
 - `Id` — `int` с автоинкрементом. Guid не нужен: пользователей нет, скрывать чужие записи не от кого.
 - Длины: `TaskItem.Title` — 200, `Tag.Name` — 50. Эти же числа обязаны попасть в валидаторы.
+- `Description` ограничен 400 символами **только валидатором**: колонка в БД имеет тип `text`
+  и длину не ограничивает. Дублирования здесь нет, валидатор — единственный источник правды.
 - Репозиторий и сервис — за интерфейсами `ITaskRepository` и `ITaskService`. Нужны, чтобы
   на этапе xUnit можно было подменить репозиторий заглушкой и тестировать сервис без БД.
 - Маппинг DTO ↔ сущность вручную, без AutoMapper. Сущностей мало, зато ошибки видит компилятор.

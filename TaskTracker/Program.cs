@@ -1,9 +1,11 @@
 
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using TaskTracker.Converters;
 using TaskTracker.Data;
 using TaskTracker.Repositories;
 using TaskTracker.Services;
+using TaskTracker.Validators;
 
 namespace TaskTracker
 {
@@ -17,15 +19,21 @@ namespace TaskTracker
             var connectionString = builder.Configuration.GetConnectionString("Postgres")
                 ?? throw new InvalidOperationException("Нет ConnectionString");
 
-            // Регистрация БД
-            builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+            // Конверторы
             // Все даты в JSON приводятся к UTC
             builder.Services.AddControllers()
                 .AddJsonOptions(options =>
                     options.JsonSerializerOptions.Converters.Add(new UtcDateTimeConverter()));
 
+            // Валидаторы
+            builder.Services.AddValidatorsFromAssemblyContaining<CreateTaskRequestValidator>();
+
+            // Регистрация БД
+            builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+
             // Репозитории
             builder.Services.AddScoped<ITaskRepository, TaskRepository>();
+
             // Сервисы
             builder.Services.AddScoped<ITaskService, TaskService>();
 
