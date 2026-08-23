@@ -1,11 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TaskTracker.DTOs;
+using TaskTracker.Filters;
 using TaskTracker.Services;
 
 namespace TaskTracker.Controllers
 {
     [ApiController]
     [Route("api/tasks")]
+    [ValidateModel]
     public class TasksController : ControllerBase
     {
         private readonly ITaskService _taskService;
