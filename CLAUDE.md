@@ -196,7 +196,9 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
 - Пароли хешировать через BCrypt/Argon2id (не голый SHA256 — нет соли, легко перебирается)
 
 ## Текущий этап
-Этап 3 закрыт. Следующий не выбран: FluentValidation либо теги.
+**Этап 4 — FluentValidation.** Валидаторы для `CreateTaskRequest` и `UpdateTaskRequest`,
+подключение через свой action filter. Цель — 400 с перечнем полей вместо 500 от PostgreSQL.
+Части: 1. Пакет и первый валидатор — 2. Подключение через фильтр — 3. Второй валидатор и проверка.
 
 ## Пройдено
 - **Этап 0 — каркас.** Backend: вычищен шаблон Web API (WeatherForecast), создана структура папок
@@ -256,6 +258,11 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
 - Удаление физическое, `DELETE` в БД. Мягкое удаление с полем `IsDeleted` не берём: оно
   потребовало бы миграции и фильтра во всех запросах на чтение. Связи в `TagTaskItem`
   уйдут сами — там уже стоит `ON DELETE CASCADE`.
+- Валидация вызывается двумя разными способами намеренно, чтобы попробовать оба:
+  эндпоинты задач (`TasksController`) — через свой action filter, эндпоинты тегов
+  (`TagsController`, появится на этапе тегов) — вручную, с внедрением `IValidator<T>`
+  в контроллер. Автовалидация из `FluentValidation.AspNetCore` не используется: автор
+  библиотеки пометил её устаревшей.
 
 ## Известные грабли / решения
 - **Даты только в UTC.** Обе колонки с датами (`DueDate`, `CreatedAt`) имеют тип
