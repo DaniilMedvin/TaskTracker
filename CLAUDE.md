@@ -196,8 +196,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
 - Пароли хешировать через BCrypt/Argon2id (не голый SHA256 — нет соли, легко перебирается)
 
 ## Текущий этап
-**Этап 3 — остальные эндпоинты.** PUT /api/tasks/{id}, PATCH /api/tasks/{id}/complete,
-DELETE /api/tasks/{id}. Закрываем CRUD целиком по уже готовой схеме слоёв.
+Этап 3 закрыт. Следующий не выбран: FluentValidation либо теги.
 
 ## Пройдено
 - **Этап 0 — каркас.** Backend: вычищен шаблон Web API (WeatherForecast), создана структура папок
@@ -213,6 +212,11 @@ DELETE /api/tasks/{id}. Закрываем CRUD целиком по уже го�
   подключён Swagger UI поверх штатного OpenAPI-документа.
   Проверено вручную: 201 с заголовком Location, 404 на несуществующий и на нечисловой id,
   автоматический 400 без title, дата без `Z` сохраняется как UTC без сдвига часов.
+- **Этап 3 — остальные эндпоинты.** DTO `UpdateTaskRequest`, методы `UpdateAsync` / `DeleteAsync`
+  в репозитории, `UpdateAsync` / `CompleteAsync` / `DeleteAsync` в сервисе, эндпоинты
+  PUT /api/tasks/{id}, PATCH /api/tasks/{id}/complete, DELETE /api/tasks/{id}. CRUD закрыт целиком.
+  Проверено вручную: 204 на всех трёх, 404 на несуществующий id, `CreatedAt` переживает
+  обновление без изменений, повторный PATCH /complete идемпотентен, повторный DELETE даёт 404.
 
 ## Решённые вопросы архитектуры
 - Проект бэкенда называется `TaskTracker`, а не `TaskTracker.Api` — раздел «Архитектура» поправлен под факт.
