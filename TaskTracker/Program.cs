@@ -1,5 +1,6 @@
 
 using FluentValidation;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TaskTracker.Converters;
 using TaskTracker.Data;
@@ -20,10 +21,17 @@ namespace TaskTracker
                 ?? throw new InvalidOperationException("Нет ConnectionString");
 
             // Конверторы
-            // Все даты в JSON приводятся к UTC
             builder.Services.AddControllers()
                 .AddJsonOptions(options =>
-                    options.JsonSerializerOptions.Converters.Add(new UtcDateTimeConverter()));
+                    options.JsonSerializerOptions.Converters.Add(new UtcDateTimeConverter())) // Все даты в JSON приводятся к UTC
+                .ConfigureApiBehaviorOptions(options =>
+                    {
+                        options.InvalidModelStateResponseFactory = context =>
+                            new BadRequestObjectResult(new ValidationProblemDetails(context.ModelState)
+                            {
+                                Title = "Ошибка валидации"
+                            });
+                    });
 
             // Валидаторы
             builder.Services.AddValidatorsFromAssemblyContaining<CreateTaskRequestValidator>();

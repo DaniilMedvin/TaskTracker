@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.Options;
 
 namespace TaskTracker.Filters
 {
@@ -26,7 +27,10 @@ namespace TaskTracker.Filters
                 foreach (var error in result.Errors)
                     context.ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
 
-                context.Result = new BadRequestObjectResult(new ValidationProblemDetails(context.ModelState));
+                var apiBehaviorOptions = context.HttpContext.RequestServices
+                    .GetRequiredService<IOptions<ApiBehaviorOptions>>().Value;
+
+                context.Result = apiBehaviorOptions.InvalidModelStateResponseFactory(context);
                 return;
             }
 
