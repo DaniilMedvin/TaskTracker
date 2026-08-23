@@ -36,5 +36,26 @@ namespace TaskTracker.Controllers
             var created = await _taskService.CreateAsync(request);
             return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
+
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> Update([FromRoute] int id, [FromBody] UpdateTaskRequest request)
+        {
+            bool result = await _taskService.UpdateAsync(id, request);
+            return result ? NoContent() : NotFound();
+        }
+
+        [HttpPatch("{id:int}/complete")]
+        public async Task<IActionResult> Complete([FromRoute] int id)
+        {
+            bool result = await _taskService.CompleteAsync(id);
+            return result ? NoContent() : NotFound();
+        }
+
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Delete([FromRoute] int id)
+        {
+            bool result = await _taskService.DeleteAsync(id);
+            return result ? NoContent() : NotFound();
+        }
     }
 }
