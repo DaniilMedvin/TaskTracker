@@ -5,6 +5,16 @@ namespace TaskTracker.Mappings
 {
     public static class TaskItemMappingExtensions
     {
-        public static TaskResponse ToResponse(this TaskItem taskItem) => new TaskResponse(taskItem.Id, taskItem.Title, taskItem.Description, taskItem.DueDate, taskItem.IsCompleted, taskItem.CreatedAt);
+        public static TaskResponse ToResponse(this TaskItem taskItem)
+            => new TaskResponse(
+                taskItem.Id, 
+                taskItem.Title, 
+                taskItem.Description, 
+                taskItem.DueDate, 
+                taskItem.IsCompleted, 
+                taskItem.CreatedAt,
+                taskItem.Tags
+                .Select(tag => tag.ToResponse())
+                .ToList());
     }
 }
