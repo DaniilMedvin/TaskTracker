@@ -2,5 +2,6 @@
   <Folder Name="/Solution Items/">
     <File Path="CLAUDE.md" />
   </Folder>
+  <Project Path="TaskTracker.Tests/TaskTracker.Tests.csproj" />
   <Project Path="TaskTracker/TaskTracker.csproj" />
 </Solution>
