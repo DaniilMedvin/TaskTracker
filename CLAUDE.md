@@ -75,7 +75,12 @@ TaskTracker/
 ├── Filters/         — action filters MVC
 ├── Data/            — DbContext, миграции
 └── Middleware/      — промежуточный слой
+
+TaskTracker.Tests/   — xUnit: сервисы, валидаторы, маппинг
+└── Fakes/           — ручные заглушки репозиториев вместо моков
 ```
+
+Фронтенд лежит в `frontend/` в корне решения.
 
 Frontend (по типу файлов — простая структура под размер проекта):
 ```
@@ -197,8 +202,17 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
 - Пароли хешировать через BCrypt/Argon2id (не голый SHA256 — нет соли, легко перебирается)
 
 ## Текущий этап
-**Этап 5 — теги. Следующая — Часть 2.** Часть 1 закрыта: теги приходят в ответах (`TagResponse`,
-`Include` в репозитории). Пауза из-за недоступной базы снята, Этап 5.5 закрыт.
+**Проект доделан Claude целиком по просьбе автора** (этапы 5–8 ниже). Автор пересобирает
+путь обучения. Код этапов 5–8 написан не автором: если возвращаться к учёбе на этом проекте,
+разбирать его как чужой код, по одной части за раз.
+
+Запуск:
+```
+docker compose up -d                     # база, порт 5433
+dotnet run --project TaskTracker --launch-profile http   # API на http://localhost:5180, Swagger: /swagger
+cd frontend && npm install && npm run dev               # http://localhost:5173, /api проксируется на 5180
+dotnet test                              # 30 тестов
+```
 
 ## Пройдено
 - **Этап 0 — каркас.** Backend: вычищен шаблон Web API (WeatherForecast), создана структура папок
@@ -231,6 +245,25 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
   подключения в User Secrets перенаправлена на новую базу, миграция InitialCreate применена.
   Проверено: контейнер `healthy`, в базе таблицы "Tasks", "Tags", "TagTaskItem" и индекс
   IX_Tags_Name, API отвечает, данные переживают `docker compose restart`.
+- **Этап 5 — теги (Части 2–5, сделал Claude).** `Tags: List<string>?` в `CreateTaskRequest` и
+  `UpdateTaskRequest`, общие правила в `Validators/TagRules.cs` (`ValidTagName`, `NoDuplicateTags`).
+  `ITagRepository` / `TagRepository`, в `TaskService` метод `ResolveTagsAsync` ищет существующие
+  теги без учёта регистра и создаёт недостающие. Осиротевшие теги удаляет `DeleteOrphansAsync`
+  через `ExecuteDeleteAsync`, только среди тронутых операцией. `ITagService` / `TagService`,
+  `TagsController` с ручной валидацией через `IValidator<T>`: GET, GET по id, POST (201/409),
+  PUT (204/404/409), DELETE.
+- **Этап 6 — фильтры и пагинация (сделал Claude).** `GET /api/tasks` принимает `[FromQuery] TaskQuery`
+  (`page`, `pageSize`, `search`, `isCompleted`, `tagIds`, `sortBy`, `sortDesc`), отвечает
+  `PagedResponse<TaskResponse>` (`items`, `page`, `pageSize`, `totalCount`, `totalPages`).
+  `TaskQueryValidator` проверяет страницу и размер (1..100). `GetAllAsync` заменён на `GetPagedAsync`.
+- **Этап 7 — xUnit (сделал Claude).** Проект `TaskTracker.Tests`, 30 тестов: `TaskService`, `TagService`
+  на ручных заглушках из `Fakes/`, валидаторы через `FluentValidation.TestHelper`, маппинг.
+- **Этап 8 — фронтенд (сделал Claude).** Vite + React + TS в `frontend/`, Zustand (`taskStore`,
+  `tagStore`), axios, иконки lucide-react. Стиль glassmorphism: тёмный фон с размытыми пятнами,
+  стеклянные карточки через `backdrop-filter`, шрифт Manrope. Список с фильтрами, поиском
+  с debounce, сортировкой и пагинацией; модалка создания/редактирования на `<dialog>`
+  с клиентской валидацией по тем же правилам; управление тегами. Проверено сквозным
+  прогоном в headless Chromium, включая ширину 375px.
 
 ## Решённые вопросы архитектуры
 - Проект бэкенда называется `TaskTracker`, а не `TaskTracker.Api` — раздел «Архитектура» поправлен под факт.
@@ -291,6 +324,15 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
   в контроллер. Автовалидация из `FluentValidation.AspNetCore` не используется: автор
   библиотеки пометил её устаревшей.
 
+- `PUT /api/tasks/{id}` без поля `tags` снимает с задачи все теги: PUT замещает задачу целиком.
+  Фронт присылает теги при каждом сохранении.
+- Фильтр `tagIds` — «задача имеет **все** выбранные теги», а не любой из них.
+- Конфликт имени тега — 409 с `ProblemDetails`. Сервис тегов возвращает `TagOperationResult`
+  (`Success` / `NotFound` / `NameTaken`), а не бросает исключение.
+- Сортировка всегда добивается `ThenBy(Id)`: без уникального последнего ключа задачи
+  с одинаковой датой перескакивают между страницами.
+- Длина имени тега проверяется после `Trim`, как и хранится.
+
 ## Известные грабли / решения
 - **Даты только в UTC.** Обе колонки с датами (`DueDate`, `CreatedAt`) имеют тип
   `timestamp with time zone`. Npgsql 6+ принимает в такую колонку только `DateTime` с `Kind == Utc`
@@ -321,3 +363,9 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
 - **Красный `fail` при первой миграции — норма.** На пустой базе EF сначала читает
   `__EFMigrationsHistory`, которой ещё нет. Он ожидает эту ошибку и создаёт таблицу.
   Результат смотреть по `Done.` в конце.
+- **axios и массивы в query.** По умолчанию axios шлёт `tagIds[]=1&tagIds[]=2`, ASP.NET такое
+  не свяжет и молча вернёт пустой список. В `api/client.ts` стоит `paramsSerializer: { indexes: null }`.
+- **Фильтр по удалённому тегу.** Сервер удаляет осиротевший тег, а его id остаётся в `query.tagIds`
+  на клиенте: список пуст, и снять фильтр нечем. `taskStore.afterMutation` вычищает такие id.
+- **`z-index: -1` и фон `body`.** Элемент с отрицательным z-index рисуется под фоном `body`,
+  если фон задан и у `:root`. Поэтому у `body` фона нет — иначе пятна под стеклом не видны.

@@ -41,9 +41,11 @@ namespace TaskTracker
 
             // Репозитории
             builder.Services.AddScoped<ITaskRepository, TaskRepository>();
+            builder.Services.AddScoped<ITagRepository, TagRepository>();
 
             // Сервисы
             builder.Services.AddScoped<ITaskService, TaskService>();
+            builder.Services.AddScoped<ITagService, TagService>();
 
             builder.Services.AddOpenApi();
 

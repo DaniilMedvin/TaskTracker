@@ -1,10 +1,10 @@
-﻿using TaskTracker.DTOs;
+using TaskTracker.DTOs;
 
 namespace TaskTracker.Services
 {
     public interface ITaskService
     {
-        Task<List<TaskResponse>> GetAllAsync();
+        Task<PagedResponse<TaskResponse>> GetPagedAsync(TaskQuery query);
         Task<TaskResponse?> GetByIdAsync(int id);
         Task<TaskResponse> CreateAsync(CreateTaskRequest request);
         Task<bool> UpdateAsync(int id, UpdateTaskRequest request);
