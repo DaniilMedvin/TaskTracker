@@ -197,12 +197,8 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
 - Пароли хешировать через BCrypt/Argon2id (не голый SHA256 — нет соли, легко перебирается)
 
 ## Текущий этап
-**Этап 5 — теги. На паузе после Части 1.** Теги уже приходят в ответах (`TagResponse`,
-`Include` в репозитории). Остановлено на Части 2, потому что база стала недоступна.
-
-**Этап 5.5 — PostgreSQL в Docker.** Вклинен вне очереди. Родной PostgreSQL удалён, порт 5432
-занят контейнером `store-postgres` от другого проекта, в User Secrets лежит строка подключения
-к чужой базе `claudget`. Без рабочей БД ничего из Этапа 5 не проверить.
+**Этап 5 — теги. Следующая — Часть 2.** Часть 1 закрыта: теги приходят в ответах (`TagResponse`,
+`Include` в репозитории). Пауза из-за недоступной базы снята, Этап 5.5 закрыт.
 
 ## Пройдено
 - **Этап 0 — каркас.** Backend: вычищен шаблон Web API (WeatherForecast), создана структура папок
@@ -229,6 +225,12 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
   `InvalidModelStateResponseFactory`. Проверено вручную: 400 на пустой Title, на отсутствующий Title,
   на превышение 200 и 400 символов, одинаковый заголовок ошибки от фильтра и от `[ApiController]`,
   PUT и PATCH/DELETE не сломались.
+- **Этап 5.5 — PostgreSQL в Docker.** Вклинен посреди Этапа 5. `docker-compose.yml` с контейнером
+  `tasktracker-postgres` (postgres:17-alpine, порт хоста 5433, том `tasktracker-data`, healthcheck
+  через `pg_isready`), переменные в `.env` (в `.gitignore`), шаблон в `.env.example`. Строка
+  подключения в User Secrets перенаправлена на новую базу, миграция InitialCreate применена.
+  Проверено: контейнер `healthy`, в базе таблицы "Tasks", "Tags", "TagTaskItem" и индекс
+  IX_Tags_Name, API отвечает, данные переживают `docker compose restart`.
 
 ## Решённые вопросы архитектуры
 - Проект бэкенда называется `TaskTracker`, а не `TaskTracker.Api` — раздел «Архитектура» поправлен под факт.
@@ -308,3 +310,14 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
   (100 наносекунд), а `timestamp with time zone` в PostgreSQL — 6 (микросекунды). Записали
   `16:00:54.2479762`, прочитали `16:00:54.247976` — последний знак срезан. На поведение API не влияет,
   но сравнивать даты на точное равенство «до записи и после чтения» в тестах нельзя.
+- **База проекта на порту 5433, а не 5432.** Порт 5432 на машине занят контейнером `store-postgres`
+  от другого проекта. Ошибка портом в строке подключения даёт не «connection refused», а
+  `password authentication failed` от чужого сервера. Перед `dotnet ef database update`
+  проверять цель через `dotnet ef dbcontext info`.
+- **`.env` и User Secrets не связаны.** `.env` читает только `docker compose`, ASP.NET Core его
+  не видит. Пароль меняется в двух местах. К тому же Postgres берёт `POSTGRES_PASSWORD` только
+  при первом запуске с пустым томом: поменять пароль правкой `.env` не выйдет, нужен
+  `ALTER USER` или пересоздание тома (`docker compose down -v` — с потерей данных).
+- **Красный `fail` при первой миграции — норма.** На пустой базе EF сначала читает
+  `__EFMigrationsHistory`, которой ещё нет. Он ожидает эту ошибку и создаёт таблицу.
+  Результат смотреть по `Done.` в конце.
