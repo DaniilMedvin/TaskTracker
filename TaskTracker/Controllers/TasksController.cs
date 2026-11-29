@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using TaskTracker.DTOs;
 using TaskTracker.Filters;
 using TaskTracker.Services;
@@ -18,10 +18,10 @@ namespace TaskTracker.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<List<TaskResponse>>> GetAll()
+        public async Task<ActionResult<PagedResponse<TaskResponse>>> GetPaged([FromQuery] TaskQuery query)
         {
-            var allTasks = await _taskService.GetAllAsync();
-            return Ok(allTasks);
+            var page = await _taskService.GetPagedAsync(query);
+            return Ok(page);
         }
 
         [HttpGet("{id:int}")]

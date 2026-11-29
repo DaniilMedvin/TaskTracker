@@ -1,4 +1,4 @@
-﻿using TaskTracker.DTOs;
+using TaskTracker.DTOs;
 using TaskTracker.Models;
 
 namespace TaskTracker.Mappings
@@ -7,13 +7,14 @@ namespace TaskTracker.Mappings
     {
         public static TaskResponse ToResponse(this TaskItem taskItem)
             => new TaskResponse(
-                taskItem.Id, 
-                taskItem.Title, 
-                taskItem.Description, 
-                taskItem.DueDate, 
-                taskItem.IsCompleted, 
+                taskItem.Id,
+                taskItem.Title,
+                taskItem.Description,
+                taskItem.DueDate,
+                taskItem.IsCompleted,
                 taskItem.CreatedAt,
                 taskItem.Tags
+                .OrderBy(tag => tag.Name)
                 .Select(tag => tag.ToResponse())
                 .ToList());
     }
