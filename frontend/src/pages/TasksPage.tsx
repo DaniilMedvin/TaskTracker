@@ -51,8 +51,12 @@ export function TasksPage() {
       <header className="page__header">
         <div>
           <h1>Задачи</h1>
-          <p className="muted">
-            {result ? `${result.totalCount} ${plural(result.totalCount)}` : ' '}
+          <p className="page__count">
+            {result && (
+              <>
+                <strong>{result.totalCount}</strong> {plural(result.totalCount)}
+              </>
+            )}
           </p>
         </div>
         <div className="page__actions">
@@ -75,17 +79,17 @@ export function TasksPage() {
 
       <main className={`task-list${isLoading && result ? ' is-refreshing' : ''}`} aria-busy={isLoading}>
         {error && (
-          <div className="state glass" role="alert">
+          <div className="state surface" role="alert">
             <AlertCircle size={28} aria-hidden />
             <p>{error}</p>
             <button type="button" className="btn btn--ghost" onClick={fetchTasks}>Повторить</button>
           </div>
         )}
 
-        {!error && firstLoad && Array.from({ length: 4 }, (_, i) => <div key={i} className="task glass skeleton" />)}
+        {!error && firstLoad && Array.from({ length: 4 }, (_, i) => <div key={i} className="task skeleton" />)}
 
         {!error && !firstLoad && items.length === 0 && (
-          <div className="state glass">
+          <div className="state surface">
             <Inbox size={28} aria-hidden />
             <p>Задач не найдено</p>
             <button type="button" className="btn btn--primary" onClick={openCreate}>
@@ -107,7 +111,12 @@ export function TasksPage() {
         ))}
       </main>
 
-      {result && <Pagination page={query.page} totalPages={result.totalPages} onChange={setPage} />}
+      {result && result.totalCount > 0 && (
+        <footer className="page__footer">
+          <p className="muted">Страница {query.page} из {result.totalPages}</p>
+          <Pagination page={query.page} totalPages={result.totalPages} onChange={setPage} />
+        </footer>
+      )}
 
       <TaskFormModal open={formOpen} task={editing} onClose={() => setFormOpen(false)} />
       <TagManagerModal open={tagsOpen} onClose={() => setTagsOpen(false)} />

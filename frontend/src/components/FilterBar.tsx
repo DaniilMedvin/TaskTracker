@@ -35,14 +35,14 @@ export function FilterBar() {
   }, [debouncedSearch, query.search, setSearch])
 
   return (
-    <section className="filters glass" aria-label="Фильтры">
+    <section className="filters" aria-label="Фильтры">
       <div className="filters__row">
         <label className="search">
           <Search size={18} aria-hidden />
           <span className="sr-only">Поиск</span>
           <input
             type="search"
-            placeholder="Поиск по названию и описанию"
+            placeholder="Поиск по задачам"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
           />
