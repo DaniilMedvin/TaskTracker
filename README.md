@@ -1,7 +1,7 @@
 # Task Tracker
 
 Трекер задач с тегами, фильтрами и пагинацией. Бэкенд на ASP.NET Core Web API с PostgreSQL,
-фронтенд на React + TypeScript в стиле glassmorphism.
+фронтенд на React + TypeScript в тёмном минималистичном стиле.
 
 ![Список задач](docs/screenshots/tasks.png)
 

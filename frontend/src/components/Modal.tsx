@@ -21,7 +21,7 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
   return (
     <dialog
       ref={ref}
-      className="modal glass"
+      className="modal"
       aria-labelledby="modal-title"
       onCancel={(e) => {
         e.preventDefault()

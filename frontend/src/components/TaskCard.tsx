@@ -25,7 +25,7 @@ export function TaskCard({ task, activeTagIds, onToggle, onEdit, onDelete, onTag
   }, [confirming])
 
   return (
-    <article className={`task glass${task.isCompleted ? ' task--done' : ''}`}>
+    <article className={`task${task.isCompleted ? ' task--done' : ''}`}>
       <button
         type="button"
         className="task__check"

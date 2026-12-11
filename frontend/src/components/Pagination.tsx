@@ -17,7 +17,7 @@ export function Pagination({ page, totalPages, onChange }: PaginationProps) {
   if (totalPages <= 1) return null
 
   return (
-    <nav className="pagination glass" aria-label="Страницы">
+    <nav className="pagination" aria-label="Страницы">
       <button type="button" className="icon-btn" disabled={page <= 1} onClick={() => onChange(page - 1)} aria-label="Предыдущая">
         <ChevronLeft size={18} />
       </button>
